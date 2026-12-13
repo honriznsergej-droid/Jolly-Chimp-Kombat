@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><title>Jolly Chimp Kombat</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@ p{margin:0;max-width:900px;text-align:center;font-size:17px;letter-spacing:.5px;
 @media(pointer:coarse){
 html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;padding:0;min-height:0}
 body{display:block}
-canvas{position:fixed;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:contain;border:0}
+canvas{position:fixed;max-width:none;aspect-ratio:auto;border:0}
 p{display:none}#tp{display:block}
 .pad{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;grid-template-columns:repeat(2,74px)}
 #mv{left:calc(18px + env(safe-area-inset-left,0px))}
@@ -29,7 +29,7 @@ p{display:none}#tp{display:block}
 <div id="tp"><div class="pad" id="mv"><button data-k="KeyW">▲</button><button data-k="KeyS">🛡</button><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button></div><div class="pad" id="ac"><button id="sp" data-k="KeyH">⭐</button><button data-k="KeyF">👊</button><button data-k="KeyG">🦶</button></div><button id="ps" data-k="KeyP">II</button></div><div id="rot">Поверните телефон горизонтально 🔄</div>
 <p>Бой с компьютером. Клавиши: A/D — ходьба, W — прыжок, S — блок, F — удар, G — пинок, H — спецприём</p>
 <script>
-const tg=window.Telegram&&Telegram.WebApp;if(tg){try{tg.ready();tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes();tg.setHeaderColor&&tg.setHeaderColor('#0d0806');tg.requestFullscreen&&tg.requestFullscreen()}catch(e){}}
+const tg=window.Telegram&&Telegram.WebApp;if(tg){try{tg.ready();tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes();tg.setHeaderColor&&tg.setHeaderColor('#0d0806')}catch(e){}}
 const cv=document.getElementById('c'),x=cv.getContext('2d'),W=800,H=450,GY=385;cv.width=W;cv.height=H;
 const K={};let sel=0,picks=[],mp=false,lastM,tpEl=document.getElementById('tp'),paused=false,mode='menu',P1,P2,pj=[],sp=[],wd=[],wins=[0,0],rd=1,ph='intro',pt=0,tmr=60,tf=0,shake=0,last=0,acc=0,tick=0,win=-1;
 const C1={l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',p:'KeyF',k:'KeyG',s:'KeyH'},C2={l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',p:'KeyJ',k:'KeyK',s:'KeyL'};
@@ -46,7 +46,7 @@ const mk=(kind,px,f,c,ai)=>({kind,x:px,y:GY,vx:0,vy:0,f,hp:100,st:'idle',t:0,dur
 function toMenu(){paused=false;mode='menu';P1=mk('caveman',230,1);P2=mk('cupid',570,-1)}
 function start(m){mp=!!m;window.ai2=!m;picks=[];sel=0;mode='select'}
 function pick(i){picks.push(i?'cupid':'caveman');if(mp&&picks.length<2){sel=0;return}if(!mp)picks.push(picks[0]==='caveman'?'cupid':'caveman');begin()}
-function begin(){mode='play';wins=[0,0];rd=1;reset()}
+function begin(){document.getElementById('sp').textContent=picks[0]==='caveman'?'🪨':'🏹';mode='play';wins=[0,0];rd=1;reset()}
 function reset(){P1=mk(picks[0],220,1,C1,false);P2=mk(picks[1],580,-1,C2,window.ai2);pj=[];sp=[];wd=[];ph='intro';pt=0;tmr=60;tf=0;snd(90,.5,'sawtooth')}
 const AIN=()=>({l:0,r:0,u:0,d:0,p:0,k:0,s:0});
 function ai(F,O){const d=O.x-F.x,a=Math.abs(d),i=AIN();F.aiT=(F.aiT||0)-1;if(F.aiT<=0){F.aiT=8+Math.random()*18|0;F.aiM=Math.random()}const m=F.aiM,want=F.kind==='cupid'?230:95;
@@ -168,5 +168,9 @@ else if(ph==='over'){const ko=P1.hp<=0||P2.hp<=0;T(ko?'K.O.':'ВРЕМЯ',W/2,19
 if(pt>60)T(win<0?'НИЧЬЯ':(win?P2:P1).name+' ВЫИГРЫВАЕТ РАУНД',W/2,250,36,'#f5e6c8')}}
 if(paused&&mode==='play')T('ПАУЗА',W/2,225,80,'#fff');x.restore()}
 function loop(ts){acc+=Math.min(ts-last,100);last=ts;while(acc>=16.67){step();acc-=16.67}draw();requestAnimationFrame(loop)}
+function fit(){if(!matchMedia('(pointer:coarse)').matches){cv.style.cssText='';return}
+const vv=window.visualViewport,vw=Math.min(innerWidth,document.documentElement.clientWidth||1e9,vv?vv.width:1e9);let vh=Math.min(innerHeight,vv?vv.height:1e9);if(tg&&tg.viewportStableHeight)vh=Math.min(vh,tg.viewportStableHeight);
+const s=Math.min(vw/W,vh/H),w=W*s,hh=H*s;cv.style.width=w+'px';cv.style.height=hh+'px';cv.style.left=(vw-w)/2+'px';cv.style.top=(vh-hh)/2+'px'}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);if(tg&&tg.onEvent)tg.onEvent('viewportChanged',fit);fit();setTimeout(fit,300);setTimeout(fit,1000);
 toMenu();requestAnimationFrame(t=>{last=t;loop(t)});
 </script></body></html>
